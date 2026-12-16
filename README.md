@@ -111,4 +111,54 @@ R3 reaches networks 1 and 12 through R2 (192.168.13.1).
 
 ## Files
 
+# VLSM & Static Routing over Fiber Optic (Cisco Packet Tracer)
+
+## Topology Overview
+- **Routers:** Cisco 2911 (`R1` and `RouterR2`) with `HWIC-1GE-SFP` and `GLC-LH-SMD` SFP modules connected via **Fiber Optic** on `GigabitEthernet0/0/0`.
+- **Switches:** Cisco 2960-24TT (`SW1` and `SW2`).
+- **Base Network:** `192.168.100.0/24`
+
+## VLSM Subnetting Plan
+| Segment | Subnet / Prefix | Subnet Mask | Usable Range | Assigned IPs |
+| :--- | :--- | :--- | :--- | :--- |
+| **LAN 1** | `192.168.100.0/26` | `255.255.255.192` | `.1` – `.62` | `R1` (`Gig0/0`): `.1` \| `PC1`: `.2` |
+| **LAN 2** | `192.168.100.64/27` | `255.255.255.224` | `.65` – `.94` | `R2` (`Gig0/0`): `.65` \| `PC2`: `.66` |
+| **WAN Link** | `192.168.100.96/30` | `255.255.255.252` | `.97` – `.98` | `R1` (`Gig0/0/0`): `.97` \| `R2` (`Gig0/0/0`): `.98` |
+
+## Key CLI Commands Used
+### R1
+```cisco
+enable
+configure terminal
+hostname R1
+interface gigabitEthernet 0/0
+ description LAN1
+ ip address 192.168.100.1 255.255.255.192
+ no shutdown
+exit
+interface gigabitEthernet 0/0/0
+ description WAN
+ ip address 192.168.100.97 255.255.255.252
+ no shutdown
+exit
+ip route 192.168.100.64 255.255.255.224 192.168.100.98
+end
+write memory
 - `CCNA Lab 2.pkt`: the Packet Tracer project file.
+
+enable
+configure terminal
+hostname R2
+interface gigabitEthernet 0/0
+ description LAN2
+ ip address 192.168.100.65 255.255.255.224
+ no shutdown
+exit
+interface gigabitEthernet 0/0/0
+ description WAN
+ ip address 192.168.100.98 255.255.255.252
+ no shutdown
+exit
+ip route 192.168.100.0 255.255.255.192 192.168.100.97
+end
+write memory
