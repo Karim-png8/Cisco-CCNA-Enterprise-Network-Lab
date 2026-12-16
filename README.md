@@ -94,6 +94,57 @@ ip route 192.168.12.0 255.255.255.0 192.168.13.1
 end
 write memory
 ```
+# VLSM Subnetting with Static Routing over Fiber
 
+A Cisco Packet Tracer lab that divides `192.168.20.0/24` into right-sized subnets using VLSM and connects two sites over a single-mode fiber link with static routing.
+
+## Topology
+
+```
+PC1 — Sw1 — G0/1 ┐                      ┌ G0/1 — Sw3 — PC3
+                 R1 == G0/0/0 fiber == R2
+PC2 — Sw2 — G0/0 ┘                      └ G0/0 — Sw4 — PC4
+```
+
+Devices: 2 × Cisco 2911 routers, 4 × Cisco 2960-24TT switches, 4 PCs.
+
+## Addressing plan
+
+| Segment | Subnet | Mask | Usable hosts | Gateway | PC address |
+|---|---|---|---|---|---|
+| LAN 1 (R1 G0/1) | 192.168.20.0/26 | 255.255.255.192 | 62 | .62 | PC1: .1 |
+| LAN 2 (R1 G0/0) | 192.168.20.64/27 | 255.255.255.224 | 30 | .94 | PC2: .65 |
+| LAN 3 (R2 G0/1) | 192.168.20.96/28 | 255.255.255.240 | 14 | .110 | PC3: .97 |
+| LAN 4 (R2 G0/0) | 192.168.20.112/29 | 255.255.255.248 | 6 | .118 | PC4: .113 |
+| R1–R2 fiber link | 192.168.20.120/30 | 255.255.255.252 | 2 | R1: .121, R2: .122 | — |
+
+## Static routes
+
+**R1**
+```
+ip route 192.168.20.96 255.255.255.240 192.168.20.122
+ip route 192.168.20.112 255.255.255.248 192.168.20.122
+```
+
+**R2**
+```
+ip route 192.168.20.0 255.255.255.192 192.168.20.121
+ip route 192.168.20.64 255.255.255.224 192.168.20.121
+```
+
+## How to run
+
+1. Open the `.pkt` file in Cisco Packet Tracer 9.0 or later.
+2. Wait for the links to come up.
+3. From PC1, test connectivity to the other LANs:
+   ```
+   ping 192.168.20.65
+   ping 192.168.20.97
+   ping 192.168.20.113
+   ```
+
+## Skills demonstrated
+
+VLSM subnet design, router interface configuration, static routing, and fiber connectivity between routers.
 
 
