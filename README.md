@@ -162,3 +162,62 @@ exit
 ip route 192.168.100.0 255.255.255.192 192.168.100.97
 end
 write memory
+
+# VLSM, Fiber WAN & Static Routing Lab (`vlsm-fiber-static-routing.pkt`)
+
+A practical Cisco Packet Tracer enterprise network simulation designed to practice Variable Length Subnet Masking (VLSM), inter-LAN routing over a WAN link, end-host IP/subnet mask/default gateway alignment, and end-to-end ICMP connectivity troubleshooting.
+
+---
+
+## 1. Lab Objectives
+- Design and apply **VLSM** subnets from an IPv4 address block to match host requirements per LAN segment and point-to-point WAN links without wasting IP addresses.
+- Configure router interfaces (`GigabitEthernet`), switch access/trunk links (`FastEthernet` / `GigabitEthernet`), and end devices (`pc1`, `PC2`, `Pc3`, `PC4`, etc.).
+- Implement **Static Routing** (`ip route`) across routers so isolated subnets can exchange traffic bidirectionally.
+- Diagnose and resolve common Layer 2 / Layer 3 issues, specifically **Subnet Mask mismatches**, **ARP resolution behavior**, and **`Request timed out` / `Failed` ICMP** scenarios.
+
+---
+
+## 2. Network Topology Overview
+The topology models a multi-segment enterprise network connected through routers and switches:
+- **Core / Edge Routers:** `R1` and `R2` (`RouterR2`) interconnected via a dedicated **WAN Link** (`/30` subnet) on `Gig0/0/0`.
+- **Access Switches:** Layer 2 switches (`2960-24TT` such as `Sw1`, `Sw2`, `Sw3`, `Sw4`) connecting end hosts to their respective router LAN interfaces.
+- **LAN Segments & End Hosts:** Multiple LAN segments (`LAN 1` through `LAN 4` / `LAN1`–`LAN2` depending on the lab variant) containing host PCs (`pc1`, `PC2`, `Pc3`, `PC4`, etc.).
+
+> **Note:** Two lab files were worked on during practice:
+> - `vlsm-fiber-static-routing.pkt` (using `192.168.100.0` VLSM segments such as `/26` and `/27` across LANs and a WAN link)
+> - The multi-LAN VLSM lab on `192.168.20.0/24` segmented into smaller subnets (`/26`, `/27`, `/28`, `/29`, `/30`).
+
+---
+
+## 3. Addressing & VLSM Design Reference
+Replace the placeholder values below with the exact subnet IDs, usable host ranges, subnet masks, and default gateways used in your `.pkt` file:
+
+| Segment / Link | Subnet / Prefix | Subnet Mask | Usable Host Range | Default Gateway / Interface IP | Notes |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **LAN 1** | `<Subnet_1/26>` | `255.255.255.192` | `<First_Usable> – <Last_Usable>` | `<R1_LAN1_IP>` (`Gig0/1`) | High-host segment (e.g., up to ~50–62 hosts) |
+| **LAN 2** | `<Subnet_2/27>` | `255.255.255.224` | `<First_Usable> – <Last_Usable>` | `<R2_LAN2_IP>` (`Gig0/1`) | Medium-host segment (e.g., up to ~20–30 hosts) |
+| **LAN 3 / LAN 4** | `<Subnet_3/28 or /29>` | `255.255.255.240` / `.248` | `<First_Usable> – <Last_Usable>` | `<Router_LAN_IP>` | Smaller branch/department LANs |
+| **WAN Link** | `<WAN_Subnet/30>` | `255.255.255.252` | `<R1_WAN_IP>` & `<R2_WAN_IP>` | Point-to-point (`Gig0/0/0`) | 2 usable IPs for router-to-router link |
+
+---
+
+## 4. Configuration Steps
+
+### A. Router Interface Configuration (`R1` & `R2`)
+On each router in global configuration mode:
+```cisco
+enable
+configure terminal
+interface GigabitEthernet0/1
+ description LAN_Interface
+ ip address <LAN_IP> <VLSM_Subnet_Mask>
+ no shutdown
+exit
+
+interface GigabitEthernet0/0/0
+ description WAN_Link
+ ip address <WAN_IP> 255.255.255.252
+ no shutdown
+exit
+end
+write memory
