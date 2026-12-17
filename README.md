@@ -148,3 +148,49 @@ ip route 192.168.20.64 255.255.255.224 192.168.20.121
 VLSM subnet design, router interface configuration, static routing, and fiber connectivity between routers.
 
 
+# Inter-VLAN Routing (Router-on-a-Stick)
+
+A Cisco Packet Tracer lab that separates three departments into VLANs and routes between them using 802.1Q sub-interfaces on a single router link.
+
+## Topology
+
+- 1 × Cisco 2911 router (R1)
+- 1 × Cisco 2960-24TT switch (SW1)
+- 6 PCs, two in each VLAN
+- Trunk link: SW1 G0/1 — R1 G0/0
+
+## VLANs and addressing
+
+| VLAN | Department | Switch ports | Subnet | Gateway | PCs |
+|---|---|---|---|---|---|
+| 10 | HR | Fa0/1–2 | 192.168.30.0/27 | 192.168.30.1 | .2, .3 |
+| 20 | IT | Fa0/3–4 | 192.168.30.32/27 | 192.168.30.33 | .34, .35 |
+| 30 | Sales | Fa0/5–6 | 192.168.30.64/27 | 192.168.30.65 | .66, .68 |
+
+## Router sub-interfaces
+
+```
+interface GigabitEthernet0/0.10
+ encapsulation dot1Q 10
+ ip address 192.168.30.1 255.255.255.224
+interface GigabitEthernet0/0.20
+ encapsulation dot1Q 20
+ ip address 192.168.30.33 255.255.255.224
+interface GigabitEthernet0/0.30
+ encapsulation dot1Q 30
+ ip address 192.168.30.65 255.255.255.224
+```
+
+## How to run
+
+1. Open the `.pkt` file in Cisco Packet Tracer 9.0 or later.
+2. Wait for the links to come up.
+3. From a PC in VLAN 10, test routing to the other VLANs:
+   ```
+   ping 192.168.30.34
+   ping 192.168.30.66
+   ```
+
+## Skills demonstrated
+
+VLAN configuration, access and trunk ports, 802.1Q encapsulation, inter-VLAN routing and /27 subnetting.
