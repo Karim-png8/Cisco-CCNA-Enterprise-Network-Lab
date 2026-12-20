@@ -194,3 +194,81 @@ interface GigabitEthernet0/0.30
 ## Skills demonstrated
 
 VLAN configuration, access and trunk ports, 802.1Q encapsulation, inter-VLAN routing and /27 subnetting.
+
+# Inter-VLAN Routing with Two Switches (Router-on-a-Stick)
+
+A Cisco Packet Tracer lab with two VLANs spread across two switches. A single router link routes between the VLANs using 802.1Q sub-interfaces, and the switches are connected by a trunk with a custom native VLAN.
+
+## Topology
+
+```
+Pc1, Pc2 — Sw1 ══ trunk ══ Sw2 — PC3, PC4
+                            ║
+                          trunk
+                            ║
+                           R1
+```
+
+Devices: 1 × Cisco 2911 router, 2 × Cisco 2960-24TT switches, 4 PCs.
+
+| Link | Ports |
+|---|---|
+| Sw1 — Sw2 | G0/1 — G0/1 (trunk) |
+| Sw2 — R1 | G0/2 — G0/0 (trunk, allowed VLANs 10 and 20) |
+
+## VLANs and addressing
+
+| VLAN | Name | Subnet | Gateway | Hosts |
+|---|---|---|---|---|
+| 10 | HR | 192.168.1.0/27 | 192.168.1.1 | Pc1: .5, Pc2: .6 (on Sw1) |
+| 20 | IT | 192.168.1.32/27 | 192.168.1.34 | PC3: .37, PC4: .38 (on Sw2) |
+
+## Router sub-interfaces
+
+```
+interface GigabitEthernet0/0.10
+ encapsulation dot1Q 10
+ ip address 192.168.1.1 255.255.255.224
+interface GigabitEthernet0/0.20
+ encapsulation dot1Q 20
+ ip address 192.168.1.34 255.255.255.224
+```
+
+## Switch notes
+
+- Both VLANs are created on **both** switches.
+- Trunk ports use native VLAN 1000 instead of the default VLAN 1.
+- Access ports: Fa0/1–2 on each switch.
+
+## How to run
+
+1. Open the `.pkt` file in Cisco Packet Tracer 9.0 or later.
+2. Wait for the links to come up.
+3. Test inter-VLAN connectivity between hosts:
+   - From PC3 (VLAN 20) to Pc1 (VLAN 10):
+     ```
+     ping 192.168.1.5
+     ```
+   - From Pc1 (VLAN 10) to PC3 (VLAN 20):
+     ```
+     ping 192.168.1.37
+     ```
+   - Optionally, ping each gateway: `192.168.1.1` (VLAN 10) and `192.168.1.34` (VLAN 20).
+
+   The first ping may time out once while ARP resolves.
+
+## Troubleshooting
+
+**Problem:** PCs in VLAN 10 could not ping their gateway.
+
+**Cause:** VLAN 10 existed only on Sw1 and VLAN 20 only on Sw2, so each switch dropped the other VLAN's traffic.
+
+**Fix:** Created both VLANs on both switches, then verified with:
+```
+show vlan brief
+show interfaces trunk
+```
+
+## Skills demonstrated
+
+VLANs across multiple switches, 802.1Q trunking, native VLAN configuration, Router-on-a-Stick, /27 subnetting and troubleshooting with show commands.
