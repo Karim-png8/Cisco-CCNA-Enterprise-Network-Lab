@@ -272,3 +272,85 @@ show interfaces trunk
 ## Skills demonstrated
 
 VLANs across multiple switches, 802.1Q trunking, native VLAN configuration, Router-on-a-Stick, /27 subnetting and troubleshooting with show commands.
+
+# Inter-VLAN Routing with a Layer 3 Switch (SVI)
+
+A Cisco Packet Tracer lab where a Layer 3 switch routes between four VLANs using SVIs, and connects to a router through a routed port with a /30 link and a default route.
+
+## Topology
+
+```
+Pc1, Pc2, Pc3, Pc4 — SW1 ══ trunk ══ SW2 (L3) — Pc5, Pc6, PC7
+                                       ║
+                                  routed link /30
+                                       ║
+                                      R1
+```
+
+Devices: 1 × Cisco 3560-24PS (SW2, Layer 3), 1 × Cisco 2960-24TT (SW1, Layer 2), 1 × Cisco 2911 router (R1), 7 PCs.
+
+## VLANs and addressing
+
+| VLAN | Name | Subnet | SVI (gateway) | Hosts | Switch ports |
+|---|---|---|---|---|---|
+| 10 | HR | 192.168.1.0/27 | 192.168.1.30 | Pc1: .1, Pc2: .2 | SW1 Fa0/1–2 |
+| 20 | SALES | 192.168.1.32/27 | 192.168.1.62 | Pc3: .33, Pc4: .34 | SW1 Fa0/3–4 |
+| 30 | ENGINEERING | 192.168.1.64/27 | 192.168.1.94 | Pc5: .65 | SW2 Fa0/1 |
+| 40 | IT | 192.168.1.96/27 | 192.168.1.126 | Pc6: .97, PC7: .98 | SW2 Fa0/2–3 |
+| — | SW2–R1 link | 192.168.1.128/30 | SW2: .129, R1: .130 | — | SW2 G0/2 (routed port) |
+
+## Key configuration
+
+**SW2 (Layer 3 switch)**
+```
+ip routing
+interface vlan 10
+ ip address 192.168.1.30 255.255.255.224
+interface vlan 20
+ ip address 192.168.1.62 255.255.255.224
+interface vlan 30
+ ip address 192.168.1.94 255.255.255.224
+interface vlan 40
+ ip address 192.168.1.126 255.255.255.224
+interface GigabitEthernet0/2
+ no switchport
+ ip address 192.168.1.129 255.255.255.252
+ip route 0.0.0.0 0.0.0.0 192.168.1.130
+```
+
+**Trunk between SW1 and SW2** (native VLAN 99, allowed VLANs 10, 20 and 99)
+```
+interface GigabitEthernet0/1
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 10,20,99
+```
+
+**R1** (summary route back to all four VLANs)
+```
+ip route 192.168.1.0 255.255.255.128 192.168.1.129
+```
+
+## How to run
+
+1. Open the `.pkt` file in Cisco Packet Tracer 9.0 or later.
+2. Wait for the links to come up.
+3. Test routing between VLANs:
+   ```
+   Pc1 -> ping 192.168.1.65     (VLAN 10 to VLAN 30)
+   Pc3 -> ping 192.168.1.97     (VLAN 20 to VLAN 40)
+   ```
+4. Test the link to the router from any PC:
+   ```
+   ping 192.168.1.130
+   ```
+
+## Notes
+
+- Inter-VLAN routing is done by SW2 itself, so R1 is not involved in traffic between VLANs.
+- R1 needs a route back to the VLAN subnets, which is why the summary route `192.168.1.0/25` is used.
+
+## Skills demonstrated
+
+Layer 3 switching with SVIs, routed ports, trunking with a custom native VLAN, default and summary static routes, and /27 and /30 subnetting.
+
